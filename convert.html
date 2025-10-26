@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Convertisseur de Devises</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #007a3d;
+            --secondary: #ce1126;
+            --accent: #fcd116;
+            --success: #10b981;
+            --danger: #ef4444;
+            --dark: #1f2937;
+            --light: #f9fafb;
+            --border: #e5e7eb;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #007a3d 0%, #fcd116 50%, #ce1126 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+            padding: 2.5rem;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            color: var(--dark);
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #007a3d, #fcd116, #ce1126);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: #6b7280;
+            font-size: 0.95rem;
+        }
+
+        .currency-box {
+            background: var(--light);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .currency-label {
+            font-size: 0.85rem;
+            color: #6b7280;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .amount-input {
+            flex: 1;
+            font-size: 1.5rem;
+            padding: 0.8rem;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            outline: none;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .amount-input:focus {
+            border-color: #007a3d;
+            box-shadow: 0 0 0 4px rgba(0, 122, 61, 0.1);
+        }
+
+        .currency-select {
+            padding: 0.8rem 1rem;
+            font-size: 1rem;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            outline: none;
+            background: white;
+            font-weight: 600;
+            transition: all 0.3s;
+            min-width: 100px;
+        }
+
+        .currency-select:focus {
+            border-color: #007a3d;
+            box-shadow: 0 0 0 4px rgba(0, 122, 61, 0.1);
+        }
+
+        .swap-button {
+            display: flex;
+            justify-content: center;
+            margin: -0.75rem 0;
+            position: relative;
+            z-index: 10;
+        }
+
+        .swap-btn {
+            background: linear-gradient(135deg, #007a3d, #ce1126);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 122, 61, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .swap-btn:hover {
+            transform: rotate(180deg) scale(1.1);
+            background: linear-gradient(135deg, #fcd116, #007a3d);
+            box-shadow: 0 6px 20px rgba(252, 209, 22, 0.5);
+        }
+
+        .swap-btn:active {
+            transform: rotate(180deg) scale(0.95);
+        }
+
+        .rate-info {
+            background: linear-gradient(135deg, #007a3d, #fcd116);
+            color: white;
+            padding: 1.2rem;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .rate-info strong {
+            font-size: 1.1rem;
+            display: block;
+            margin-top: 0.3rem;
+        }
+
+        .convert-btn {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #007a3d, #fcd116, #ce1126);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 122, 61, 0.4);
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .convert-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 122, 61, 0.5);
+        }
+
+        .convert-btn:active {
+            transform: translateY(0);
+        }
+
+        .convert-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .history {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 2px solid var(--border);
+        }
+
+        .history-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .clear-history {
+            font-size: 0.85rem;
+            color: var(--danger);
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .clear-history:hover {
+            text-decoration: underline;
+        }
+
+        .history-item {
+            background: var(--light);
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 0.8rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .history-item:hover {
+            background: #e5e7eb;
+            transform: translateX(5px);
+        }
+
+        .history-from {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .history-to {
+            color: #007a3d;
+            font-weight: 600;
+        }
+
+        .history-arrow {
+            color: #ce1126;
+            margin: 0 0.5rem;
+            font-weight: bold;
+        }
+
+        .no-history {
+            text-align: center;
+            color: #9ca3af;
+            padding: 2rem;
+            font-style: italic;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            background: #fee2e2;
+            color: var(--danger);
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            text-align: center;
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .flag {
+            font-size: 1.5rem;
+            margin-right: 0.5rem;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 1.5rem;
+            }
+
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .amount-input {
+                font-size: 1.2rem;
+            }
+
+            .input-group {
+                flex-direction: column;
+            }
+
+            .currency-select {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💱 Convertisseur de Devises</h1>
+            <p>Chargement des taux en temps réel...</p>
+        </div>
+
+        <div id="errorMessage" style="display: none;" class="error-message"></div>
+
+        <div class="currency-box">
+            <div class="currency-label">De</div>
+            <div class="input-group">
+                <input type="number" id="fromAmount" class="amount-input" value="1" min="0" step="0.01">
+                <select id="fromCurrency" class="currency-select">
+                    <option value="USD">🇺🇸 USD</option>
+                    <option value="EUR">🇪🇺 EUR</option>
+                    <option value="GBP">🇬🇧 GBP</option>
+                    <option value="JPY">🇯🇵 JPY</option>
+                    <option value="CAD">🇨🇦 CAD</option>
+                    <option value="AUD">🇦🇺 AUD</option>
+                    <option value="CHF">🇨🇭 CHF</option>
+                    <option value="CNY">🇨🇳 CNY</option>
+                    <option value="INR">🇮🇳 INR</option>
+                    <option value="XAF">🇨🇲 XAF</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="swap-button">
+            <button class="swap-btn" id="swapBtn">⇅</button>
+        </div>
+
+        <div class="currency-box">
+            <div class="currency-label">Vers</div>
+            <div class="input-group">
+                <input type="number" id="toAmount" class="amount-input" value="0" readonly>
+                <select id="toCurrency" class="currency-select">
+                    <option value="USD">🇺🇸 USD</option>
+                    <option value="EUR" selected>🇪🇺 EUR</option>
+                    <option value="GBP">🇬🇧 GBP</option>
+                    <option value="JPY">🇯🇵 JPY</option>
+                    <option value="CAD">🇨🇦 CAD</option>
+                    <option value="AUD">🇦🇺 AUD</option>
+                    <option value="CHF">🇨🇭 CHF</option>
+                    <option value="CNY">🇨🇳 CNY</option>
+                    <option value="INR">🇮🇳 INR</option>
+                    <option value="XAF">🇨🇲 XAF</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="rateInfo" class="rate-info" style="display: none;">
+            Taux de change actuel:
+            <strong id="rateText"></strong>
+        </div>
+
+        <button id="convertBtn" class="convert-btn">
+            Convertir
+        </button>
+
+        <div class="history">
+            <div class="history-title">
+                <span>📊 Historique</span>
+                <button id="clearHistory" class="clear-history">Effacer</button>
+            </div>
+            <div id="historyList">
+                <div class="no-history">Aucune conversion effectuée</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const fromAmount = document.getElementById('fromAmount');
+        const toAmount = document.getElementById('toAmount');
+        const fromCurrency = document.getElementById('fromCurrency');
+        const toCurrency = document.getElementById('toCurrency');
+        const convertBtn = document.getElementById('convertBtn');
+        const swapBtn = document.getElementById('swapBtn');
+        const rateInfo = document.getElementById('rateInfo');
+        const rateText = document.getElementById('rateText');
+        const historyList = document.getElementById('historyList');
+        const clearHistoryBtn = document.getElementById('clearHistory');
+        const errorMessage = document.getElementById('errorMessage');
+
+        let exchangeRates = {};
+        let conversionHistory = [];
+        let lastUpdate = null;
+
+        // API de taux de change (gratuite, sans clé requise)
+        const API_URL = 'https://api.exchangerate-api.com/v4/latest/';
+
+        // Initialisation
+        async function init() {
+            await fetchExchangeRates();
+            loadHistory();
+            await convertCurrency();
+        }
+
+        // Récupérer les taux de change en temps réel
+        async function fetchExchangeRates() {
+            try {
+                convertBtn.innerHTML = '<span class="loading"></span> Chargement...';
+                convertBtn.disabled = true;
+
+                const response = await fetch(API_URL + 'USD');
+                
+                if (!response.ok) {
+                    throw new Error('Erreur API');
+                }
+
+                const data = await response.json();
+                exchangeRates = data.rates;
+                lastUpdate = new Date(data.time_last_updated);
+
+                updateLastUpdateInfo();
+                hideError();
+
+            } catch (error) {
+                console.error('Erreur de récupération des taux:', error);
+                showError('Impossible de charger les taux. Utilisation des taux de secours.');
+                
+                // Taux de secours en cas d'échec API
+                exchangeRates = {
+                    USD: 1,
+                    EUR: 0.92,
+                    GBP: 0.79,
+                    JPY: 149.50,
+                    CAD: 1.36,
+                    AUD: 1.53,
+                    CHF: 0.88,
+                    CNY: 7.24,
+                    INR: 83.12,
+                    XAF: 603.75
+                };
+            } finally {
+                convertBtn.innerHTML = 'Convertir';
+                convertBtn.disabled = false;
+            }
+        }
+
+        // Mettre à jour l'info de dernière mise à jour
+        function updateLastUpdateInfo() {
+            if (lastUpdate) {
+                const timeString = lastUpdate.toLocaleTimeString('fr-FR', {
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                document.querySelector('.header p').textContent = 
+                    `Taux mis à jour à ${timeString}`;
+            }
+        }
+
+        // Conversion
+        async function convertCurrency() {
+            const amount = parseFloat(fromAmount.value);
+            const from = fromCurrency.value;
+            const to = toCurrency.value;
+
+            if (isNaN(amount) || amount <= 0) {
+                toAmount.value = '0.00';
+                rateInfo.style.display = 'none';
+                return;
+            }
+
+            try {
+                // Vérifier si on a besoin de rafraîchir les taux (toutes les 10 minutes)
+                const now = new Date();
+                const tenMinutes = 10 * 60 * 1000;
+                
+                if (!lastUpdate || (now - lastUpdate) > tenMinutes) {
+                    await fetchExchangeRates();
+                }
+
+                const fromRate = exchangeRates[from];
+                const toRate = exchangeRates[to];
+
+                if (!fromRate || !toRate) {
+                    throw new Error('Taux non disponible');
+                }
+
+                const result = (amount / fromRate) * toRate;
+                toAmount.value = result.toFixed(2);
+
+                const rate = toRate / fromRate;
+                rateText.textContent = `1 ${from} = ${rate.toFixed(4)} ${to}`;
+                rateInfo.style.display = 'block';
+
+                hideError();
+
+            } catch (error) {
+                showError('Erreur de conversion. Veuillez réessayer.');
+                console.error('Erreur:', error);
+            }
+        }
+
+        // Échanger les devises
+        function swapCurrencies() {
+            const tempCurrency = fromCurrency.value;
+            fromCurrency.value = toCurrency.value;
+            toCurrency.value = tempCurrency;
+
+            const tempAmount = fromAmount.value;
+            fromAmount.value = toAmount.value;
+
+            convertCurrency();
+        }
+
+        // Ajouter à l'historique
+        function addToHistory(fromAmt, fromCur, toAmt, toCur) {
+            const historyItem = {
+                from: `${fromAmt.toFixed(2)} ${fromCur}`,
+                to: `${toAmt.toFixed(2)} ${toCur}`,
+                timestamp: Date.now()
+            };
+
+            conversionHistory.unshift(historyItem);
+            if (conversionHistory.length > 5) {
+                conversionHistory.pop();
+            }
+
+            saveHistory();
+            displayHistory();
+        }
+
+        // Afficher l'historique
+        function displayHistory() {
+            if (conversionHistory.length === 0) {
+                historyList.innerHTML = '<div class="no-history">Aucune conversion effectuée</div>';
+                return;
+            }
+
+            historyList.innerHTML = conversionHistory.map(item => `
+                <div class="history-item">
+                    <span class="history-from">${item.from}</span>
+                    <span class="history-arrow">→</span>
+                    <span class="history-to">${item.to}</span>
+                </div>
+            `).join('');
+        }
+
+        // Sauvegarder l'historique
+        function saveHistory() {
+            try {
+                const historyData = JSON.stringify(conversionHistory);
+                // Simulation de sauvegarde (en mémoire)
+                window.conversionHistoryData = historyData;
+            } catch (error) {
+                console.error('Erreur de sauvegarde:', error);
+            }
+        }
+
+        // Charger l'historique
+        function loadHistory() {
+            try {
+                const saved = window.conversionHistoryData;
+                if (saved) {
+                    conversionHistory = JSON.parse(saved);
+                    displayHistory();
+                }
+            } catch (error) {
+                console.error('Erreur de chargement:', error);
+            }
+        }
+
+        // Effacer l'historique
+        function clearHistory() {
+            conversionHistory = [];
+            saveHistory();
+            displayHistory();
+        }
+
+        // Afficher erreur
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+            setTimeout(hideError, 3000);
+        }
+
+        // Cacher erreur
+        function hideError() {
+            errorMessage.style.display = 'none';
+        }
+
+        // Event listeners
+        convertBtn.addEventListener('click', async () => {
+            await convertCurrency();
+            const amount = parseFloat(fromAmount.value);
+            const result = parseFloat(toAmount.value);
+            if (amount > 0 && result > 0) {
+                addToHistory(amount, fromCurrency.value, result, toCurrency.value);
+            }
+        });
+        
+        swapBtn.addEventListener('click', swapCurrencies);
+        clearHistoryBtn.addEventListener('click', clearHistory);
+
+        fromAmount.addEventListener('input', () => {
+            if (fromAmount.value) {
+                convertCurrency();
+            }
+        });
+
+        fromCurrency.addEventListener('change', convertCurrency);
+        toCurrency.addEventListener('change', convertCurrency);
+
+        fromAmount.addEventListener('keypress', async (e) => {
+            if (e.key === 'Enter') {
+                await convertCurrency();
+                const amount = parseFloat(fromAmount.value);
+                const result = parseFloat(toAmount.value);
+                if (amount > 0 && result > 0) {
+                    addToHistory(amount, fromCurrency.value, result, toCurrency.value);
+                }
+            }
+        });
+
+        // Rafraîchir les taux toutes les 10 minutes
+        setInterval(() => {
+            fetchExchangeRates();
+        }, 10 * 60 * 1000);
+
+        // Initialisation
+        init();
+    </script>
+</body>
+</html>
